@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Editor / OS
+.DS_Store
+*.local
+
+# Test artifacts
+.playwright-cli/
+
+# Session tooling
+.mimocode/
+
+# Logs
+*.log

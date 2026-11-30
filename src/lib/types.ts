@@ -1,0 +1,90 @@
+export type TransportMode = 'walk' | 'jeepney' | 'mrt' | 'bus' | 'tricycle'
+
+/** Confidence of a community-submitted segment. */
+export type SegmentStatus = 'confirmed' | 'unverified' | 'outdated'
+
+export interface Segment {
+  id: string
+  mode: TransportMode
+  title: string
+  from: string
+  to: string
+  /** Transfer / boarding landmark shown between steps. */
+  landmark?: string
+  /** PHP fare; 0 means free / included. null is unknown (rare). */
+  fare: number
+  durationMin: number
+  status: SegmentStatus
+  contributor: string
+  /** ISO date (yyyy-mm-dd) the segment was last confirmed. */
+  updatedAt: string
+  note?: string
+  /** Set when a moderator applies a correction. */
+  correctedAt?: string
+}
+
+export interface Journey {
+  id: string
+  name: string
+  tagline: string
+  origin: string
+  destination: string
+  /** Lowercased aliases used by the demo search. */
+  originAliases: string[]
+  destinationAliases: string[]
+  segmentIds: string[]
+}
+
+export type ReportType = 'correction' | 'new-segment'
+export type ReportStatus = 'pending' | 'approved' | 'rejected'
+
+export interface SegmentDraft {
+  mode: TransportMode
+  title: string
+  from: string
+  to: string
+  landmark?: string
+  fare: number
+  durationMin: number
+  note?: string
+}
+
+export interface Report {
+  id: string
+  type: ReportType
+  status: ReportStatus
+  contributor: string
+  createdAt: string
+  /** Human summary of what is wrong / what was submitted. */
+  description: string
+  /** For correction reports. */
+  journeyId?: string
+  segmentId?: string
+  issue?: string
+  /** Proposed field changes for a correction, or a full draft for a new segment. */
+  proposal: {
+    fare?: number
+    landmark?: string
+    note?: string
+    segment?: SegmentDraft
+  }
+  resolvedAt?: string
+  resolutionNote?: string
+}
+
+export interface AppData {
+  segments: Record<string, Segment>
+  journeys: Journey[]
+  reports: Report[]
+}
+
+export interface JourneySummary {
+  journey: Journey
+  segments: Segment[]
+  fare: number
+  durationMin: number
+  transfers: number
+  status: SegmentStatus
+  /** True when any step carries a moderator-applied correction. */
+  hasCorrection: boolean
+}
