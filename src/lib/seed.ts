@@ -237,10 +237,33 @@ const reports: Report[] = [
   },
 ]
 
+/** Sample rider points (synthetic, labeled "sample" wherever shown). */
+const riders: Record<string, number> = {
+  'Miguel R.': 140,
+  'Ana L. · beep card rider': 220,
+  'Trina V.': 90,
+  'Jomar P.': 180,
+  'Bea S.': 60,
+  'Kuya Boy (sample entry)': 75,
+  'Lia F.': 110,
+  'Rosa D.': 130,
+  'Paolo M.': 95,
+  'Ben T.': 40,
+}
+
+/** Rough positions for named places, used to sketch proposed segments on the corridor map. */
+export const PLACE_ALIASES: Record<string, string> = {
+  'gateway mall, araneta city': 'gateway',
+  'mrt-3 cubao station': 'cubao-mrt',
+}
+
 export function createSeedData(): AppData {
   return {
     segments: Object.fromEntries(segments.map((s) => [s.id, s])),
     journeys,
     reports,
+    riders: { ...riders },
+    thanked: [],
+    checked: [],
   }
 }

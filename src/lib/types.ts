@@ -21,6 +21,10 @@ export interface Segment {
   note?: string
   /** Set when a moderator applies a correction. */
   correctedAt?: string
+  /** Who reported the approved correction. */
+  correctedBy?: string
+  /** Values a correction painted over; kept so riders can see what changed. */
+  previous?: { fare?: number; landmark?: string }
 }
 
 export interface Journey {
@@ -76,6 +80,12 @@ export interface AppData {
   segments: Record<string, Segment>
   journeys: Journey[]
   reports: Report[]
+  /** Sample rider points, keyed by contributor display name. */
+  riders: Record<string, number>
+  /** Segment ids this visitor has thanked. */
+  thanked: string[]
+  /** Segment ids this visitor marked as still accurate. */
+  checked: string[]
 }
 
 export interface JourneySummary {

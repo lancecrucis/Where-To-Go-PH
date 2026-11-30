@@ -1,17 +1,20 @@
-import type { SVGProps } from 'react'
+import type { JSX, SVGProps } from 'react'
 import type { TransportMode } from '../lib/types'
 
 type IconProps = SVGProps<SVGSVGElement>
 
+/** One drawn family: 24px grid, 2.25 stroke, round joins. */
 function base(props: IconProps) {
   return {
     xmlns: 'http://www.w3.org/2000/svg',
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.7,
+    strokeWidth: 2.25,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+    focusable: false,
     ...props,
   }
 }
@@ -19,10 +22,10 @@ function base(props: IconProps) {
 export function WalkIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <circle cx="13.2" cy="4.2" r="2.1" fill="currentColor" stroke="none" />
-      <path d="M12.8 8.2 10.2 12.8l2.7 2.9-1.1 5" />
-      <path d="M10.2 12.8 7.2 11.4" />
-      <path d="M12.9 9.6 16.6 11.4l.7 3.9" />
+      <circle cx="13.5" cy="4" r="2.2" fill="currentColor" stroke="none" />
+      <path d="M12.6 8.4 9.8 13l3 3.2-1.3 5.3" />
+      <path d="M9.8 13 6.6 11.6" />
+      <path d="m12.9 9.8 3.9 2 .6 4" />
     </svg>
   )
 }
@@ -30,11 +33,11 @@ export function WalkIcon(props: IconProps) {
 export function JeepneyIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M3 16v-4.3c0-.9.7-1.6 1.6-1.6h7.4l2.9-3H19c.9 0 1.6.7 1.6 1.6V16H3Z" />
-      <path d="M12 10.1V6.4" />
-      <path d="M5.4 12.6h2.4M9.6 12.6h2.2" />
-      <circle cx="7.2" cy="17.6" r="1.7" />
-      <circle cx="17.2" cy="17.6" r="1.7" />
+      <path d="M2.5 16.2V9.8c0-1 .8-1.8 1.8-1.8h12.4l3.1 3.4c.5.5.7 1.1.7 1.8v3H2.5Z" />
+      <path d="M3.5 5.6h11.2" />
+      <path d="M5.6 11.4h2.6M10.2 11.4h2.6" />
+      <circle cx="6.8" cy="17.6" r="1.9" fill="currentColor" />
+      <circle cx="16.8" cy="17.6" r="1.9" fill="currentColor" />
     </svg>
   )
 }
@@ -42,12 +45,11 @@ export function JeepneyIcon(props: IconProps) {
 export function TrainIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <rect x="5" y="3.5" width="14" height="14" rx="3.2" />
-      <path d="M5 11.2h14" />
-      <circle cx="9.2" cy="14.4" r="1.1" fill="currentColor" stroke="none" />
-      <circle cx="14.8" cy="14.4" r="1.1" fill="currentColor" stroke="none" />
-      <path d="m8.6 17.5-2 3M15.4 17.5l2 3" />
-      <path d="M4 20.8h16" />
+      <rect x="5" y="3" width="14" height="14.2" rx="3.4" />
+      <path d="M5 10.6h14" />
+      <circle cx="9.1" cy="13.9" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="14.9" cy="13.9" r="1.2" fill="currentColor" stroke="none" />
+      <path d="m8.4 17.2-2.2 3.6M15.6 17.2l2.2 3.6" />
     </svg>
   )
 }
@@ -55,11 +57,10 @@ export function TrainIcon(props: IconProps) {
 export function BusIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <rect x="3.5" y="3.8" width="17" height="13.4" rx="2.6" />
-      <path d="M3.5 10.4h17" />
-      <path d="M9.4 6.6v3.8M14.6 6.6v3.8" />
-      <circle cx="7.4" cy="18.6" r="1.6" />
-      <circle cx="16.6" cy="18.6" r="1.6" />
+      <rect x="3.4" y="3.6" width="17.2" height="13.6" rx="2.8" />
+      <path d="M3.4 10.2h17.2M12 3.6v6.6" />
+      <circle cx="7.6" cy="18.8" r="1.7" fill="currentColor" />
+      <circle cx="16.4" cy="18.8" r="1.7" fill="currentColor" />
     </svg>
   )
 }
@@ -67,17 +68,15 @@ export function BusIcon(props: IconProps) {
 export function TricycleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <circle cx="7.4" cy="16.8" r="2.4" />
-      <circle cx="17" cy="16.8" r="2.4" />
-      <path d="M7.4 16.8 10.6 9.6h3.2" />
-      <path d="m13.4 9.6 3.6 7.2" />
-      <path d="M12.2 7.2h3.2" />
-      <rect x="3.2" y="11.2" width="6.4" height="5.6" rx="1.2" />
+      <circle cx="6.8" cy="17" r="2.5" />
+      <circle cx="17.6" cy="17" r="2.5" />
+      <path d="M2.6 13.8V8.4c0-.8.6-1.4 1.4-1.4h6v6.8H2.6Z" />
+      <path d="m10 13.8 3.2-6h2.6l1.8 9.2" />
     </svg>
   )
 }
 
-const modeIcons: Record<TransportMode, (p: IconProps) => React.JSX.Element> = {
+const modeIcons: Record<TransportMode, (p: IconProps) => JSX.Element> = {
   walk: WalkIcon,
   jeepney: JeepneyIcon,
   mrt: TrainIcon,
@@ -101,8 +100,8 @@ export function ModeIcon({ mode, ...props }: IconProps & { mode: TransportMode }
 export function SearchIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.8-3.8" />
+      <circle cx="10.5" cy="10.5" r="6.2" />
+      <path d="m15.2 15.2 5 5" />
     </svg>
   )
 }
@@ -110,8 +109,8 @@ export function SearchIcon(props: IconProps) {
 export function SwapIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M7 4v16m0 0-3.2-3.2M7 20l3.2-3.2" />
-      <path d="M17 20V4m0 0-3.2 3.2M17 4l3.2 3.2" />
+      <path d="M7 4v15M3.6 7.4 7 4l3.4 3.4" />
+      <path d="M17 20V5M13.6 16.6 17 20l3.4-3.4" />
     </svg>
   )
 }
@@ -119,18 +118,8 @@ export function SwapIcon(props: IconProps) {
 export function ClockIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <circle cx="12" cy="12" r="8.4" />
-      <path d="M12 7.6V12l3 1.8" />
-    </svg>
-  )
-}
-
-export function PesoIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M8 19V5h5.2a3.6 3.6 0 0 1 0 7.2H8" />
-      <path d="M8 9.6h5" />
-      <path d="M8 13h5" />
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="M12 7.4V12l3.2 2" />
     </svg>
   )
 }
@@ -138,8 +127,8 @@ export function PesoIcon(props: IconProps) {
 export function TransferIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M4 8h13m0 0-3.2-3.2M17 8l-3.2 3.2" />
-      <path d="M20 16H7m0 0 3.2-3.2M7 16l3.2 3.2" />
+      <path d="M4 8h13.4M14 4.6 17.4 8 14 11.4" />
+      <path d="M20 16H6.6M10 12.6 6.6 16l3.4 3.4" />
     </svg>
   )
 }
@@ -147,8 +136,8 @@ export function TransferIcon(props: IconProps) {
 export function PinIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M12 21s6.5-5.6 6.5-10.4A6.5 6.5 0 0 0 5.5 10.6C5.5 15.4 12 21 12 21Z" />
-      <circle cx="12" cy="10.4" r="2.3" />
+      <path d="M12 21.2s-6.6-6-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 5.2-6.6 11.2-6.6 11.2Z" />
+      <circle cx="12" cy="10" r="2.3" fill="currentColor" />
     </svg>
   )
 }
@@ -156,7 +145,7 @@ export function PinIcon(props: IconProps) {
 export function CheckIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="m5 12.8 4.6 4.6L19 7.4" />
+      <path d="m4.6 12.6 4.6 4.6L19.4 7" />
     </svg>
   )
 }
@@ -164,7 +153,7 @@ export function CheckIcon(props: IconProps) {
 export function XIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+      <path d="M6 6l12 12M18 6 6 18" />
     </svg>
   )
 }
@@ -172,8 +161,8 @@ export function XIcon(props: IconProps) {
 export function FlagIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M5 21V4.5" />
-      <path d="M5 5.2h11.5l-2.2 3.6 2.2 3.6H5" />
+      <path d="M5 21V4" />
+      <path d="M5 4.6c4.6-2.4 8.8 2.4 14 0v9.4c-5.2 2.4-9.4-2.4-14 0" />
     </svg>
   )
 }
@@ -181,7 +170,15 @@ export function FlagIcon(props: IconProps) {
 export function ArrowLeftIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M19 12H5m0 0 6-6m-6 6 6 6" />
+      <path d="M19 12H5.4M11 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M5 12h13.6M13 6l6 6-6 6" />
     </svg>
   )
 }
@@ -194,21 +191,46 @@ export function PlusIcon(props: IconProps) {
   )
 }
 
-export function ShieldIcon(props: IconProps) {
+export function HeartIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M12 3.2 5 6v5.4c0 4.3 2.9 7.6 7 9.4 4.1-1.8 7-5.1 7-9.4V6l-7-2.8Z" />
-      <path d="m9 12 2.2 2.2L15.4 10" />
+      <path d="M12 20s-7.6-4.6-7.6-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.6 2.6C19.6 15.4 12 20 12 20Z" />
     </svg>
   )
 }
 
-export function RouteIcon(props: IconProps) {
+export function QuestionIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <circle cx="6" cy="18" r="2.4" />
-      <circle cx="18" cy="6" r="2.4" />
-      <path d="M8.4 18H12a4 4 0 0 0 0-8h-.4a4 4 0 0 1 0-8H15.6" />
+      <path d="M8.8 8.8a3.3 3.3 0 1 1 4.6 3c-.9.4-1.4 1.2-1.4 2.2v.6" />
+      <circle cx="12" cy="18.6" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function AlertIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 5v9" />
+      <circle cx="12" cy="18.6" r="1.3" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function ResetIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3" />
+      <path d="M4.4 3.8v4.4h4.4" />
+    </svg>
+  )
+}
+
+export function ThumbIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M7.4 10.6v9.2H4.2v-9.2h3.2Z" />
+      <path d="M7.4 10.6 11 4.2c1.6 0 2.6 1.2 2.2 2.8l-.8 3.2h5.4c1.3 0 2.2 1.2 1.9 2.4l-1.5 5.4c-.3 1-1.1 1.8-2.2 1.8H7.4" />
     </svg>
   )
 }

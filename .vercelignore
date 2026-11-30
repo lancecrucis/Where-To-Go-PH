@@ -1,0 +1,9 @@
+node_modules
+dist
+.claude
+.impeccable
+.mimocode
+.playwright-cli
+*.log
+.DS_Store
+*.local
