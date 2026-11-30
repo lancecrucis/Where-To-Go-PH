@@ -171,6 +171,13 @@ export function ReviewPage() {
                           {modeShort(newSeg.mode)} · {newSeg.fare > 0 ? `₱${newSeg.fare}` : 'Free'} ·{' '}
                           {newSeg.durationMin} min
                         </p>
+                        {report.journeyId && (
+                          <p className="mt-1 text-sm font-semibold text-gray-600">
+                            {report.insertAfterId
+                              ? `Insert after: ${data.segments[report.insertAfterId]?.title ?? 'unknown step'}`
+                              : 'Insert at the start'}
+                          </p>
+                        )}
                       </div>
                     )}
 

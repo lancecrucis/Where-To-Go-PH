@@ -59,6 +59,8 @@ export interface Report {
   description: string
   /** For correction reports. */
   journeyId?: string
+  /** new-segment only: insert after this segment id; '' = at start; undefined = not in a route. */
+  insertAfterId?: string
   segmentId?: string
   issue?: string
   /** Proposed field changes for a correction, or a full draft for a new segment. */

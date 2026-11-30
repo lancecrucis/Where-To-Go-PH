@@ -32,6 +32,7 @@ export function ContributePage() {
       ? presetJourney
       : data.journeys[0]?.id ?? '',
   )
+  const [insertAfterId, setInsertAfterId] = useState('')
   const [segmentId, setSegmentId] = useState('')
   const [issue, setIssue] = useState<string>(issueOptions[0])
   const [correctionDesc, setCorrectionDesc] = useState('')
@@ -58,6 +59,7 @@ export function ContributePage() {
     setCorrectionDesc('')
     setSuggestedFare('')
     setSuggestedLandmark('')
+    setInsertAfterId('')
     setSegmentId('')
     setFormError('')
   }
@@ -92,6 +94,8 @@ export function ContributePage() {
       contributor: segName.trim() || 'Anonymous',
       createdAt: new Date().toISOString().slice(0, 10),
       description: `${modeLabels[draft.mode]}: ${draft.title} (${draft.from} → ${draft.to})`,
+      journeyId,
+      insertAfterId,
       proposal: { segment: draft },
     }
 
@@ -191,6 +195,47 @@ export function ContributePage() {
 
       {tab === 'segment' ? (
         <form onSubmit={submitSegment} className="card mt-5 space-y-4 p-5 sm:p-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="seg-journey" className={labelClass}>
+                Route
+              </label>
+              <select
+                id="seg-journey"
+                className="input-field"
+                value={journeyId}
+                onChange={(e) => {
+                  setJourneyId(e.target.value)
+                  setInsertAfterId('')
+                }}
+              >
+                {data.journeys.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="seg-after" className={labelClass}>
+                Add after
+              </label>
+              <select
+                id="seg-after"
+                className="input-field"
+                value={insertAfterId}
+                onChange={(e) => setInsertAfterId(e.target.value)}
+              >
+                <option value="">At the start</option>
+                {journeySegments.map((s, i) => (
+                  <option key={s.id} value={s.id}>
+                    {i + 1}. {s.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="mode" className={labelClass}>

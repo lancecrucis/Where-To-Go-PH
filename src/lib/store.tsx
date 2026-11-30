@@ -121,6 +121,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       let journeyName: string | undefined
       let summaryLine: string | undefined
       let nextUpdate: LastUpdate | null = null
+      let journeys = data.journeys
 
       if (report.type === 'correction' && report.segmentId) {
         const seg = segments[report.segmentId]
@@ -171,13 +172,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           updatedAt: today,
           note: draft.note,
         }
+        if (report.journeyId) {
+          journeys = data.journeys.map((j) => {
+            if (j.id !== report.journeyId) return j
+            const idx = report.insertAfterId ? j.segmentIds.indexOf(report.insertAfterId) : -1
+            const at = report.insertAfterId ? (idx === -1 ? j.segmentIds.length : idx + 1) : 0
+            const segmentIds = [...j.segmentIds]
+            segmentIds.splice(at, 0, newId)
+            return { ...j, segmentIds }
+          })
+        }
         summaryLine = `New segment added to the community pool: ${draft.title} (now unverified)`
       }
 
       if (report.journeyId) {
-        const journey = data.journeys.find((j) => j.id === report.journeyId)
+        const journey = journeys.find((j) => j.id === report.journeyId)
         if (journey) {
-          const prevFare = journey.segmentIds
+          const oldJourney = data.journeys.find((j) => j.id === report.journeyId)
+          const prevFare = (oldJourney?.segmentIds ?? [])
             .map((sid) => data.segments[sid])
             .filter((s): s is Segment => Boolean(s))
             .reduce((sum, s) => sum + s.fare, 0)
@@ -212,7 +224,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             }
           : r,
       )
-      setData({ ...data, segments, reports })
+      setData({ ...data, segments, journeys, reports })
       if (nextUpdate) setLastUpdate(nextUpdate)
 
       showToast(journeyName ?? 'Correction approved', summaryLine ?? 'Community data refreshed.')
