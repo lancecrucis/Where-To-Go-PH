@@ -212,3 +212,24 @@ export function RouteIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function SunIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" />
+    </svg>
+  )
+}
+
+export function CarIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 16v-3.2l1.9-4.6a1.6 1.6 0 0 1 1.5-1h9.2a1.6 1.6 0 0 1 1.5 1L20 12.8V16" />
+      <path d="M4 12.8h16" />
+      <path d="M12 7.2v5.6" />
+      <circle cx="8" cy="16.6" r="1.7" />
+      <circle cx="16" cy="16.6" r="1.7" />
+    </svg>
+  )
+}

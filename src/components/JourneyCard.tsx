@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { JourneySummary, Segment } from '../lib/types'
-import { formatDuration, formatFare } from '../lib/selectors'
+import { formatDuration, formatFareBare } from '../lib/selectors'
 import { StatusBadge } from './StatusBadge'
 import { ClockIcon, ModeIcon, PinIcon, PesoIcon, TransferIcon } from './icons'
 
@@ -71,7 +71,7 @@ function StepRow({ segment, index, isLast }: { segment: Segment; index: number; 
           </span>
           <span className="inline-flex items-center gap-1 rounded-lg bg-gray-100 px-2.5 py-1 text-sm font-extrabold text-gray-900">
             <PesoIcon className="h-4 w-4" />
-            {segment.fare > 0 ? formatFare(segment.fare) : 'Free'}
+            {formatFareBare(segment.fare)}
           </span>
           {segment.landmark && (
             <span className="inline-flex max-w-full items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 text-sm font-bold text-brand-800 ring-1 ring-brand-200">
@@ -126,9 +126,9 @@ export function JourneyCard({
 
   return (
     <article
-      className={`card overflow-hidden ${highlighted ? 'ring-4 ring-white' : ''} ${
-        flash ? 'flash-update' : ''
-      }`}
+      className={`card overflow-hidden transition-opacity ${
+        highlighted ? 'ring-4 ring-white' : ''
+      } ${flash ? 'flash-update' : ''} ${status === 'outdated' ? 'opacity-55' : ''}`}
     >
       <div className="border-b border-black/5 bg-mint-50 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -159,7 +159,9 @@ export function JourneyCard({
           <div className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 ring-1 ring-gray-200">
             <PesoIcon className="h-4 w-4 text-brand-600" />
             <dt className="sr-only">Fare</dt>
-            <dd className="text-sm font-extrabold text-gray-900">{formatFare(displayFare)}</dd>
+            <dd className="text-sm font-extrabold text-gray-900">
+              {formatFareBare(displayFare)}
+            </dd>
           </div>
           <div className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 ring-1 ring-gray-200">
             <TransferIcon className="h-4 w-4 text-brand-600" />
@@ -169,9 +171,9 @@ export function JourneyCard({
             </dd>
           </div>
           {trafficPenalty > 0 && (
-            <div className="flex items-center gap-1.5 rounded-xl bg-amber-100 px-3 py-1.5 ring-1 ring-amber-200">
+            <div className="flex items-center gap-1.5 rounded-xl bg-orange-100 px-3 py-1.5 ring-1 ring-orange-200">
               <dt className="sr-only">Rush hour penalty</dt>
-              <dd className="text-sm font-extrabold text-amber-800">
+              <dd className="text-sm font-extrabold text-orange-700">
                 +{trafficPenalty} min traffic
               </dd>
             </div>

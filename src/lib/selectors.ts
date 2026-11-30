@@ -72,6 +72,12 @@ export function formatFare(fare: number): string {
   return `₱${fare.toLocaleString('en-PH')}`
 }
 
+/** Bare amount for chips that already show a ₱ icon (avoids a doubled sign). */
+export function formatFareBare(fare: number): string {
+  if (fare <= 0) return 'Free'
+  return fare.toLocaleString('en-PH')
+}
+
 export function formatDuration(min: number): string {
   if (min < 60) return `${min} min`
   const h = Math.floor(min / 60)

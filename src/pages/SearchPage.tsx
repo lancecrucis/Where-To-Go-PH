@@ -3,14 +3,96 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import { summarizeAll, formatDuration, formatFare } from '../lib/selectors'
 import { CORRIDOR } from '../lib/seed'
+import { DEMO_PLACES, filterPlaces } from '../lib/places'
 import { StatusBadge } from '../components/StatusBadge'
-import { SwapIcon } from '../components/icons'
+import { SwapIcon, PinIcon } from '../components/icons'
+
+interface PlaceDropdownProps {
+  id: string
+  label: string
+  value: string
+  open: boolean
+  onOpen: () => void
+  onClose: () => void
+  onChange: (v: string) => void
+}
+
+function PlaceDropdown({
+  id,
+  label,
+  value,
+  open,
+  onOpen,
+  onClose,
+  onChange,
+}: PlaceDropdownProps) {
+  const places = filterPlaces(value)
+
+  return (
+    <div className="relative">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-extrabold text-gray-900">
+        {label}
+      </label>
+      <input
+        id={id}
+        className="input-field"
+        placeholder="Pick a place…"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={onOpen}
+        onBlur={onClose}
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+      />
+      {open && (
+        <ul
+          id={`${id}-list`}
+          role="listbox"
+          className="absolute left-0 right-0 top-full z-30 mt-2 max-h-60 overflow-y-auto rounded-xl border-2 border-gray-200 bg-white py-1 shadow-xl"
+        >
+          {places.length === 0 && (
+            <li className="px-4 py-3 text-sm font-semibold text-gray-500">
+              No match — keep typing to search anyway
+            </li>
+          )}
+          {places.map((p) => (
+            <li key={p}>
+              <button
+                type="button"
+                // mousedown fires before input blur, so the pick wins
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  onChange(p)
+                  onClose()
+                }}
+                className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm font-bold text-gray-900 hover:bg-mint-100"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <PinIcon className="h-4 w-4 shrink-0 text-brand-600" />
+                  <span className="truncate">{p}</span>
+                </span>
+                {DEMO_PLACES.has(p) && (
+                  <span className="shrink-0 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">
+                    demo
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 export function SearchPage() {
   const { data } = useStore()
   const navigate = useNavigate()
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [openField, setOpenField] = useState<'from' | 'to' | null>(null)
   const [error, setError] = useState('')
 
   const summaries = summarizeAll(data.journeys, data.segments)
@@ -47,25 +129,21 @@ export function SearchPage() {
             e.preventDefault()
             runSearch(from, to)
           }}
-          className="card mt-7 p-5 sm:p-6"
+          className="card relative mt-7 p-5 sm:p-6"
         >
           <div className="grid items-end gap-4 md:grid-cols-[1fr_auto_1fr_auto]">
-            <div>
-              <label htmlFor="origin" className="mb-1.5 block text-sm font-extrabold text-gray-900">
-                From
-              </label>
-              <input
-                id="origin"
-                className="input-field"
-                placeholder="Cubao, Quezon City"
-                value={from}
-                onChange={(e) => {
-                  setFrom(e.target.value)
-                  if (error) setError('')
-                }}
-                autoComplete="off"
-              />
-            </div>
+            <PlaceDropdown
+              id="origin"
+              label="From"
+              value={from}
+              open={openField === 'from'}
+              onOpen={() => setOpenField('from')}
+              onClose={() => setOpenField(null)}
+              onChange={(v) => {
+                setFrom(v)
+                if (error) setError('')
+              }}
+            />
 
             <button
               type="button"
@@ -79,22 +157,18 @@ export function SearchPage() {
               <SwapIcon className="h-5 w-5 md:rotate-90" />
             </button>
 
-            <div>
-              <label htmlFor="destination" className="mb-1.5 block text-sm font-extrabold text-gray-900">
-                To
-              </label>
-              <input
-                id="destination"
-                className="input-field"
-                placeholder="Ayala Avenue, Makati"
-                value={to}
-                onChange={(e) => {
-                  setTo(e.target.value)
-                  if (error) setError('')
-                }}
-                autoComplete="off"
-              />
-            </div>
+            <PlaceDropdown
+              id="destination"
+              label="To"
+              value={to}
+              open={openField === 'to'}
+              onOpen={() => setOpenField('to')}
+              onClose={() => setOpenField(null)}
+              onChange={(v) => {
+                setTo(v)
+                if (error) setError('')
+              }}
+            />
 
             <button
               type="submit"
@@ -130,7 +204,7 @@ export function SearchPage() {
             {[
               {
                 title: 'Enter your trip',
-                detail: 'Type where you start and where you’re going, or tap the demo route above.',
+                detail: 'Tap From or To and pick a place from the list — or type your own.',
               },
               {
                 title: 'Compare routes',
@@ -170,10 +244,14 @@ export function SearchPage() {
             <button
               key={s.journey.id}
               onClick={() => runSearch(CORRIDOR.origin, CORRIDOR.destination, s.journey.id)}
-              className="card p-5 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-4 focus-visible:outline-white"
+              className={`card p-5 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-4 focus-visible:outline-white ${
+                s.status === 'outdated' ? 'opacity-55' : ''
+              }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <h3 className="whitespace-nowrap text-lg font-extrabold text-gray-900">{s.journey.name}</h3>
+                <h3 className="whitespace-nowrap text-lg font-extrabold text-gray-900">
+                  {s.journey.name}
+                </h3>
                 <StatusBadge status={s.status} />
               </div>
               <div className="mt-4 flex flex-wrap gap-2 text-sm font-extrabold text-gray-900">

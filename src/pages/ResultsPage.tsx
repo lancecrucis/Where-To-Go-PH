@@ -6,7 +6,7 @@ import { CORRIDOR } from '../lib/seed'
 import type { TransportMode } from '../lib/types'
 import { JourneyCard } from '../components/JourneyCard'
 import { CorridorMap, type MapRoute } from '../components/CorridorMap'
-import { FlagIcon, SearchIcon } from '../components/icons'
+import { CarIcon, FlagIcon, SearchIcon, SunIcon } from '../components/icons'
 
 /** Peak-hour penalties per route — creates a visible re-order (carousel drops behind jeepney). */
 const PEAK_PENALTY: Record<string, number> = {
@@ -24,8 +24,8 @@ export function ResultsPage() {
   const [params, setParams] = useSearchParams()
   const [peak, setPeak] = useState(false)
 
-  const from = params.get('from') ?? ''
-  const to = params.get('to') ?? ''
+  const from = params.get('from') || CORRIDOR.origin
+  const to = params.get('to') || CORRIDOR.destination
   const focus = params.get('j')
 
   const matches = useMemo(() => {
@@ -78,22 +78,36 @@ export function ResultsPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Rush-hour toggle */}
-            <div className="flex rounded-xl bg-gray-100 p-1" role="group" aria-label="Time of day">
+            {/* Sliding Now / Rush hour toggle */}
+            <div
+              className="relative flex rounded-xl bg-gray-100 p-1"
+              role="group"
+              aria-label="Time of day"
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-300 ease-out ${
+                  peak ? 'translate-x-full bg-orange-600' : 'bg-brand-600'
+                }`}
+              />
               <button
                 onClick={() => setPeak(false)}
-                className={`rounded-lg px-3.5 py-2 text-sm font-extrabold transition-colors ${
-                  !peak ? 'bg-brand-600 text-white' : 'text-gray-600 hover:text-gray-900'
+                aria-pressed={!peak}
+                className={`relative z-10 flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-extrabold transition-colors sm:px-3 ${
+                  !peak ? 'text-white' : 'text-gray-600'
                 }`}
               >
+                <SunIcon className="hidden h-4 w-4 sm:block" />
                 Now
               </button>
               <button
                 onClick={() => setPeak(true)}
-                className={`rounded-lg px-3.5 py-2 text-sm font-extrabold transition-colors ${
-                  peak ? 'bg-brand-600 text-white' : 'text-gray-600 hover:text-gray-900'
+                aria-pressed={peak}
+                className={`relative z-10 flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-extrabold transition-colors sm:px-3 ${
+                  peak ? 'text-white' : 'text-orange-600'
                 }`}
               >
+                <CarIcon className="hidden h-4 w-4 sm:block" />
                 Rush hour
               </button>
             </div>
@@ -127,7 +141,7 @@ export function ResultsPage() {
                   durationOverride={peak ? m.duration : undefined}
                   trafficPenalty={peak ? m.penalty : 0}
                   fareCountFrom={justUpdated ? lastUpdate?.prevFare : undefined}
-                  flash={Boolean(isFocus && justUpdated)}
+                  flash={Boolean(isFocus && (justUpdated || m.summary.hasCorrection))}
                 />
               )
             })}

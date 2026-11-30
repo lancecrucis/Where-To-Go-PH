@@ -66,7 +66,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setLastUpdateState(u)
     if (updateTimer.current) clearTimeout(updateTimer.current)
     if (u) {
-      updateTimer.current = setTimeout(() => setLastUpdateState(null), 20000)
+      updateTimer.current = setTimeout(() => setLastUpdateState(null), 120000)
     }
   }, [])
 
