@@ -163,15 +163,18 @@ export function JourneyCard({
               {formatFareBare(displayFare)}
             </dd>
           </div>
-          <div className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 ring-1 ring-gray-200">
+          <div
+            className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 ring-1 ring-gray-200"
+            title="Times you switch vehicles along the way — 0 means one ride all the way"
+          >
             <TransferIcon className="h-4 w-4 text-brand-600" />
             <dt className="sr-only">Transfers</dt>
-            <dd className="text-sm font-extrabold text-gray-900">
+            <dd className="whitespace-nowrap text-sm font-extrabold text-gray-900">
               {transfers} {transfers === 1 ? 'transfer' : 'transfers'}
             </dd>
           </div>
           {trafficPenalty > 0 && (
-            <div className="flex items-center gap-1.5 rounded-xl bg-orange-100 px-3 py-1.5 ring-1 ring-orange-200">
+            <div className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-orange-100 px-3 py-1.5 ring-1 ring-orange-200">
               <dt className="sr-only">Rush hour penalty</dt>
               <dd className="text-sm font-extrabold text-orange-700">
                 +{trafficPenalty} min traffic

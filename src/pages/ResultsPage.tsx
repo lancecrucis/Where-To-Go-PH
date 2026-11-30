@@ -93,7 +93,7 @@ export function ResultsPage() {
               <button
                 onClick={() => setPeak(false)}
                 aria-pressed={!peak}
-                className={`relative z-10 flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-extrabold transition-colors sm:px-3 ${
+                className={`relative z-10 flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-extrabold transition-colors sm:px-3 sm:text-sm ${
                   !peak ? 'text-white' : 'text-gray-600'
                 }`}
               >
@@ -103,7 +103,7 @@ export function ResultsPage() {
               <button
                 onClick={() => setPeak(true)}
                 aria-pressed={peak}
-                className={`relative z-10 flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-extrabold transition-colors sm:px-3 ${
+                className={`relative z-10 flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-extrabold transition-colors sm:px-3 sm:text-sm ${
                   peak ? 'text-white' : 'text-orange-600'
                 }`}
               >
