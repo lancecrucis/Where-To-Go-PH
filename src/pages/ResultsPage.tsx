@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useStore } from '../lib/store'
+import { useLang } from '../lib/i18n'
 import { filterJourneys, summarizeAll } from '../lib/selectors'
 import { CORRIDOR } from '../lib/seed'
 import type { TransportMode } from '../lib/types'
@@ -21,6 +22,7 @@ function mainMode(segments: { mode: TransportMode }[]): TransportMode {
 
 export function ResultsPage() {
   const { data, lastUpdate } = useStore()
+  const { t } = useLang()
   const [params, setParams] = useSearchParams()
   const [peak, setPeak] = useState(false)
 
@@ -71,8 +73,8 @@ export function ResultsPage() {
                 {from} <span className="text-brand-600">→</span> {to}
               </p>
               <p className="text-sm font-semibold text-gray-600">
-                {matches.length} {matches.length === 1 ? 'route' : 'routes'} ·{' '}
-                {peak ? 'rush hour' : 'now'} · sample data
+                {t(peak ? 'results.routes' : 'results.routes', { n: matches.length })} ·{' '}
+                {peak ? t('results.rush') : t('results.now')} · {t('results.sample')}
               </p>
             </div>
           </div>
@@ -98,7 +100,7 @@ export function ResultsPage() {
                 }`}
               >
                 <SunIcon className="hidden h-4 w-4 sm:block" />
-                Now
+                {t('results.nowBtn')}
               </button>
               <button
                 onClick={() => setPeak(true)}
@@ -108,14 +110,14 @@ export function ResultsPage() {
                 }`}
               >
                 <CarIcon className="hidden h-4 w-4 sm:block" />
-                Rush hour
+                {t('results.rushBtn')}
               </button>
             </div>
             <Link
               to="/"
               className="rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-extrabold text-gray-900 hover:bg-gray-200"
             >
-              Edit
+              {t('results.edit')}
             </Link>
           </div>
         </div>
@@ -153,28 +155,28 @@ export function ResultsPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-gray-900 ring-2 ring-gray-200 hover:bg-mint-50"
             >
               <FlagIcon className="h-4 w-4 text-brand-600" />
-              See something wrong? Report it
+              {t('results.report')}
             </Link>
           </div>
         </>
       ) : (
         <div className="card px-6 py-12 text-center">
-          <h2 className="text-xl font-extrabold text-gray-900">No routes found</h2>
+          <h2 className="text-xl font-extrabold text-gray-900">{t('results.empty.title')}</h2>
           <p className="mx-auto mt-2 max-w-sm text-base font-medium text-gray-600">
-            This demo covers one route: {CORRIDOR.label}.
+            {t('results.empty.body')} {CORRIDOR.label}.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               onClick={() => setParams({ from: CORRIDOR.origin, to: CORRIDOR.destination })}
               className="rounded-xl bg-brand-600 px-6 py-3 text-base font-extrabold text-white hover:bg-brand-700"
             >
-              Try {CORRIDOR.label}
+              {t('results.empty.try', { x: CORRIDOR.label })}
             </button>
             <Link
               to="/contribute"
               className="rounded-xl bg-gray-100 px-6 py-3 text-base font-extrabold text-gray-900 hover:bg-gray-200"
             >
-              Add a route
+              {t('results.empty.add')}
             </Link>
           </div>
         </div>

@@ -4,6 +4,7 @@ import type {
   Segment,
   SegmentStatus,
 } from './types'
+import { translate } from './i18n'
 
 export function computeJourneySummary(
   journey: Journey,
@@ -68,13 +69,13 @@ export function filterJourneys(
 }
 
 export function formatFare(fare: number): string {
-  if (fare <= 0) return 'Free'
+  if (fare <= 0) return translate('fare.free')
   return `₱${fare.toLocaleString('en-PH')}`
 }
 
 /** Bare amount for chips that already show a ₱ icon (avoids a doubled sign). */
 export function formatFareBare(fare: number): string {
-  if (fare <= 0) return 'Free'
+  if (fare <= 0) return translate('fare.free')
   return fare.toLocaleString('en-PH')
 }
 

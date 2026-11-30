@@ -1,4 +1,5 @@
 import type { TransportMode } from '../lib/types'
+import { useLang } from '../lib/i18n'
 import { ModeIcon } from './icons'
 
 export interface MapRoute {
@@ -30,6 +31,7 @@ interface CorridorMapProps {
 }
 
 export function CorridorMap({ routes, selectedId, onSelect }: CorridorMapProps) {
+  const { t } = useLang()
   const selected = routes.find((r) => r.id === selectedId) ?? routes[0]
   if (!selected) return null
   const others = routes.filter((r) => r.id !== selected.id)
@@ -39,9 +41,9 @@ export function CorridorMap({ routes, selectedId, onSelect }: CorridorMapProps) 
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between border-b border-black/5 bg-mint-50 px-5 py-3">
         <p className="text-sm font-extrabold uppercase tracking-wide text-gray-900">
-          Corridor map
+          {t('map.title')}
         </p>
-        <p className="text-xs font-semibold text-gray-500">EDSA · sample · not to scale</p>
+        <p className="text-xs font-semibold text-gray-500">{t('map.caption')}</p>
       </div>
 
       <svg

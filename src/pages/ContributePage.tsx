@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useStore } from '../lib/store'
+import { useLang } from '../lib/i18n'
 import type { Report, Segment, SegmentDraft, TransportMode } from '../lib/types'
 import { modeLabels, CheckIcon } from '../components/icons'
 
@@ -12,6 +13,7 @@ const labelClass = 'mb-1.5 block text-sm font-extrabold text-gray-900'
 
 export function ContributePage() {
   const { data, addReport, showToast } = useStore()
+  const { t } = useLang()
   const [params] = useSearchParams()
   const presetJourney = params.get('journey') ?? ''
 
@@ -63,13 +65,13 @@ export function ContributePage() {
   const submitSegment = (e: FormEvent) => {
     e.preventDefault()
     if (!segTitle.trim() || !segFrom.trim() || !segTo.trim() || !segDuration.trim()) {
-      setFormError('Fill in the required fields.')
+      setFormError(t('contrib.err.fields'))
       return
     }
     const duration = Number(segDuration)
     const fare = segFare.trim() === '' ? 0 : Number(segFare)
     if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(fare) || fare < 0) {
-      setFormError('Enter valid numbers.')
+      setFormError(t('contrib.err.numbers'))
       return
     }
 
@@ -95,18 +97,18 @@ export function ContributePage() {
 
     addReport(report)
     setSubmitted(true)
-    showToast('Submitted', 'Added to the review queue.')
+    showToast(t('toast.submitted'), t('toast.submitted.detail'))
   }
 
   const submitCorrection = (e: FormEvent) => {
     e.preventDefault()
     if (!segmentId || !correctionDesc.trim()) {
-      setFormError('Pick a step and describe the problem.')
+      setFormError(t('contrib.err.step'))
       return
     }
     const fare = suggestedFare.trim() === '' ? undefined : Number(suggestedFare)
     if (fare !== undefined && (!Number.isFinite(fare) || fare < 0)) {
-      setFormError('Enter a valid fare.')
+      setFormError(t('contrib.err.fare'))
       return
     }
 
@@ -125,7 +127,7 @@ export function ContributePage() {
 
     addReport(report)
     setSubmitted(true)
-    showToast('Reported', 'Sent to the review queue.')
+    showToast(t('toast.reported'), t('toast.reported.detail'))
   }
 
   if (submitted) {
@@ -135,13 +137,13 @@ export function ContributePage() {
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white">
             <CheckIcon className="h-7 w-7" />
           </span>
-          <h2 className="mt-4 text-xl font-extrabold text-gray-900">Sent for review</h2>
+          <h2 className="mt-4 text-xl font-extrabold text-gray-900">{t('contrib.done.title')}</h2>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               to="/review"
               className="rounded-xl bg-brand-600 px-6 py-3 text-base font-extrabold text-white hover:bg-brand-700"
             >
-              Open Review
+              {t('contrib.done.open')}
             </Link>
             <button
               onClick={() => {
@@ -150,7 +152,7 @@ export function ContributePage() {
               }}
               className="rounded-xl bg-gray-100 px-6 py-3 text-base font-extrabold text-gray-900 hover:bg-gray-200"
             >
-              Add another
+              {t('contrib.done.again')}
             </button>
           </div>
         </div>
@@ -160,16 +162,14 @@ export function ContributePage() {
 
   return (
     <div className="animate-rise mx-auto max-w-2xl px-4 pt-10 pb-16 sm:px-6">
-      <h1 className="text-3xl font-extrabold tracking-tight text-white">Contribute</h1>
-      <p className="mt-2 text-base font-medium text-brand-100">
-        Add a route or fix something wrong.
-      </p>
+      <h1 className="text-3xl font-extrabold tracking-tight text-white">{t('contrib.title')}</h1>
+      <p className="mt-2 text-base font-medium text-brand-100">{t('contrib.sub')}</p>
 
       <div className="mt-6 flex gap-2 rounded-2xl bg-white/15 p-1.5 ring-1 ring-white/20">
         {(
           [
-            { id: 'segment' as Tab, label: 'New segment' },
-            { id: 'correction' as Tab, label: 'Fix a step' },
+            { id: 'segment' as Tab, label: t('contrib.tab.segment') },
+            { id: 'correction' as Tab, label: t('contrib.tab.fix') },
           ]
         ).map((t) => (
           <button
@@ -192,7 +192,7 @@ export function ContributePage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="mode" className={labelClass}>
-                Mode
+                {t('contrib.mode')}
               </label>
               <select
                 id="mode"
@@ -209,7 +209,7 @@ export function ContributePage() {
             </div>
             <div>
               <label htmlFor="seg-duration" className={labelClass}>
-                Minutes *
+                {t('contrib.minutes')}
               </label>
               <input
                 id="seg-duration"
@@ -225,7 +225,7 @@ export function ContributePage() {
 
           <div>
             <label htmlFor="seg-title" className={labelClass}>
-              Title *
+              {t('contrib.titleField')}
             </label>
             <input
               id="seg-title"
@@ -239,7 +239,7 @@ export function ContributePage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="seg-from" className={labelClass}>
-                From *
+                {t('contrib.from')}
               </label>
               <input
                 id="seg-from"
@@ -251,7 +251,7 @@ export function ContributePage() {
             </div>
             <div>
               <label htmlFor="seg-to" className={labelClass}>
-                To *
+                {t('contrib.to')}
               </label>
               <input
                 id="seg-to"
@@ -266,7 +266,7 @@ export function ContributePage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="seg-landmark" className={labelClass}>
-                Landmark
+                {t('contrib.landmark')}
               </label>
               <input
                 id="seg-landmark"
@@ -278,7 +278,7 @@ export function ContributePage() {
             </div>
             <div>
               <label htmlFor="seg-fare" className={labelClass}>
-                Fare ₱
+                {t('contrib.fare')}
               </label>
               <input
                 id="seg-fare"
@@ -295,7 +295,7 @@ export function ContributePage() {
 
           <div>
             <label htmlFor="seg-name" className={labelClass}>
-              Your name
+              {t('contrib.name')}
             </label>
             <input
               id="seg-name"
@@ -316,7 +316,7 @@ export function ContributePage() {
             type="submit"
             className="w-full rounded-xl bg-brand-600 py-3.5 text-base font-extrabold text-white transition-colors hover:bg-brand-700 active:scale-[0.99]"
           >
-            Submit
+            {t('contrib.submit')}
           </button>
         </form>
       ) : (
@@ -324,7 +324,7 @@ export function ContributePage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="cor-journey" className={labelClass}>
-                Route
+                {t('contrib.route')}
               </label>
               <select
                 id="cor-journey"
@@ -344,7 +344,7 @@ export function ContributePage() {
             </div>
             <div>
               <label htmlFor="cor-segment" className={labelClass}>
-                Step *
+                {t('contrib.step')}
               </label>
               <select
                 id="cor-segment"
@@ -352,7 +352,7 @@ export function ContributePage() {
                 value={segmentId}
                 onChange={(e) => setSegmentId(e.target.value)}
               >
-                <option value="">Pick a step…</option>
+                <option value="">{t('contrib.pickStep')}</option>
                 {journeySegments.map((s, i) => (
                   <option key={s.id} value={s.id}>
                     {i + 1}. {s.title}
@@ -365,7 +365,7 @@ export function ContributePage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="cor-issue" className={labelClass}>
-                Problem
+                {t('contrib.problem')}
               </label>
               <select
                 id="cor-issue"
@@ -382,7 +382,7 @@ export function ContributePage() {
             </div>
             <div>
               <label htmlFor="cor-fare" className={labelClass}>
-                New fare ₱
+                {t('contrib.newFare')}
               </label>
               <input
                 id="cor-fare"
@@ -390,7 +390,7 @@ export function ContributePage() {
                 min={0}
                 step="0.5"
                 className="input-field"
-                placeholder="Optional"
+                placeholder={t('contrib.optional')}
                 value={suggestedFare}
                 onChange={(e) => setSuggestedFare(e.target.value)}
               />
@@ -399,7 +399,7 @@ export function ContributePage() {
 
           <div>
             <label htmlFor="cor-desc" className={labelClass}>
-              What's wrong? *
+              {t('contrib.whatsWrong')}
             </label>
             <textarea
               id="cor-desc"
@@ -413,7 +413,7 @@ export function ContributePage() {
 
           <div>
             <label htmlFor="cor-name" className={labelClass}>
-              Your name
+              {t('contrib.name')}
             </label>
             <input
               id="cor-name"
@@ -434,7 +434,7 @@ export function ContributePage() {
             type="submit"
             className="w-full rounded-xl bg-brand-600 py-3.5 text-base font-extrabold text-white transition-colors hover:bg-brand-700 active:scale-[0.99]"
           >
-            Send report
+            {t('contrib.send')}
           </button>
         </form>
       )}

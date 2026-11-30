@@ -10,6 +10,7 @@ import {
 } from 'react'
 import type { AppData, Report, Segment } from './types'
 import { createSeedData } from './seed'
+import { t } from './i18n'
 
 const STORAGE_KEY = 'commuteguide.v1'
 
@@ -106,7 +107,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             : r,
         ),
       }))
-      showToast('Report rejected', 'The contributor can submit a new report.')
+      showToast(t('toast.rejected'), t('toast.rejected.detail'))
     },
     [showToast],
   )
@@ -183,14 +184,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             : updatedSegs.some((s) => s.status === 'unverified')
               ? 'unverified'
               : 'confirmed'
-          const statusLabel =
+          const statusLabel = t(
             status === 'confirmed'
-              ? 'Community confirmed'
+              ? 'status.confirmed'
               : status === 'unverified'
-                ? 'Unverified'
-                : 'Outdated'
-          journeyName = `${journey.name} updated`
-          summaryLine = `${journey.name} — ${fare > 0 ? `₱${fare}` : 'Free'} · ${statusLabel}`
+                ? 'status.unverified'
+                : 'status.outdated',
+          )
+          journeyName = t('toast.updated', { name: journey.name })
+          summaryLine = `${journey.name} — ${fare > 0 ? `₱${fare}` : t('fare.free')} · ${statusLabel}`
           nextUpdate = { journeyId: journey.id, prevFare, at: Date.now() }
         }
       }
@@ -208,7 +210,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setData({ ...data, segments, reports })
       if (nextUpdate) setLastUpdate(nextUpdate)
 
-      showToast(journeyName ?? 'Correction approved', summaryLine ?? 'Community data refreshed.')
+      showToast(journeyName ?? t('toast.approved'), summaryLine ?? t('toast.approved.detail'))
       return { journeyName, summaryLine }
     },
     [data, showToast, setLastUpdate],
@@ -216,7 +218,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resetDemo = useCallback(() => {
     setData(createSeedData())
-    showToast('Demo data reset', 'Segments, journeys and reports restored to their seed state.')
+    showToast(t('toast.reset'), t('toast.reset.detail'))
   }, [showToast])
 
   const pendingCount = useMemo(

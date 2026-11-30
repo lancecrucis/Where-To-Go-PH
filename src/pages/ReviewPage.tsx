@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useStore } from '../lib/store'
+import { useLang } from '../lib/i18n'
 import type { Report } from '../lib/types'
 import { formatDate } from '../lib/selectors'
 import { CORRIDOR } from '../lib/seed'
@@ -13,13 +14,14 @@ function modeShort(mode: string): string {
 }
 
 function TypeChip({ report }: { report: Report }) {
+  const { t } = useLang()
   return (
     <span
       className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${
         report.type === 'correction' ? 'bg-amber-100 text-amber-800' : 'bg-brand-100 text-brand-800'
       }`}
     >
-      {report.type === 'correction' ? 'Fix' : 'New'}
+      {report.type === 'correction' ? t('type.fix') : t('type.new')}
     </span>
   )
 }
@@ -45,6 +47,7 @@ function DiffRow({ label, before, after }: { label: string; before: string; afte
 
 export function ReviewPage() {
   const { data, approveReport, rejectReport, resetDemo, pendingCount } = useStore()
+  const { t } = useLang()
 
   const pending = data.reports.filter((r) => r.status === 'pending')
   const resolved = data.reports.filter((r) => r.status !== 'pending')
@@ -52,25 +55,23 @@ export function ReviewPage() {
   const rejectedCount = data.reports.filter((r) => r.status === 'rejected').length
 
   const stats = [
-    { label: 'Pending', value: pendingCount, cls: 'bg-amber-100 text-amber-800' },
-    { label: 'Approved', value: approvedCount, cls: 'bg-brand-100 text-brand-800' },
-    { label: 'Rejected', value: rejectedCount, cls: 'bg-rose-100 text-rose-700' },
+    { label: t('review.pending'), value: pendingCount, cls: 'bg-amber-100 text-amber-800' },
+    { label: t('review.approved'), value: approvedCount, cls: 'bg-brand-100 text-brand-800' },
+    { label: t('review.rejected'), value: rejectedCount, cls: 'bg-rose-100 text-rose-700' },
   ]
 
   return (
     <div className="animate-rise mx-auto max-w-3xl px-4 pt-10 pb-16 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">Review</h1>
-          <p className="mt-2 text-base font-medium text-brand-100">
-            Approve to update the routes.
-          </p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">{t('review.title')}</h1>
+          <p className="mt-2 text-base font-medium text-brand-100">{t('review.sub')}</p>
         </div>
         <button
           onClick={resetDemo}
           className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/25 hover:bg-white/25"
         >
-          Reset
+          {t('review.reset')}
         </button>
       </div>
 
@@ -85,16 +86,16 @@ export function ReviewPage() {
 
       <section className="mt-8">
         <h2 className="mb-3 text-sm font-extrabold uppercase tracking-widest text-brand-100">
-          Pending
+          {t('review.pending')}
         </h2>
 
         {pending.length === 0 ? (
           <div className="card px-6 py-10 text-center">
-            <p className="text-base font-extrabold text-gray-900">All clear</p>
+            <p className="text-base font-extrabold text-gray-900">{t('review.clear.title')}</p>
             <p className="mt-1 text-sm font-medium text-gray-600">
-              Nothing to review.{' '}
+              {t('review.clear.body')}{' '}
               <Link to="/contribute" className="font-bold text-brand-600 hover:underline">
-                Submit one
+                {t('review.clear.link')}
               </Link>
             </p>
           </div>
@@ -177,14 +178,14 @@ export function ReviewPage() {
                         className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-base font-extrabold text-white transition-colors hover:bg-brand-700 active:scale-[0.98]"
                       >
                         <CheckIcon className="h-5 w-5" />
-                        Approve
+                        {t('review.approve')}
                       </button>
                       <button
                         onClick={() => rejectReport(report.id)}
                         className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-6 py-3 text-base font-extrabold text-gray-900 transition-colors hover:bg-gray-200 active:scale-[0.98]"
                       >
                         <XIcon className="h-5 w-5" />
-                        Reject
+                        {t('review.reject')}
                       </button>
                     </div>
                   </div>
@@ -198,7 +199,7 @@ export function ReviewPage() {
       {resolved.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 text-sm font-extrabold uppercase tracking-widest text-brand-100">
-            Done
+            {t('review.done')}
           </h2>
           <ul className="space-y-3">
             {resolved.map((report) => (
@@ -213,7 +214,7 @@ export function ReviewPage() {
                           : 'bg-rose-100 text-rose-700'
                       }`}
                     >
-                      {report.status}
+                      {report.status === 'approved' ? t('statusWord.approved') : t('statusWord.rejected')}
                     </span>
                     <span className="text-sm font-medium text-gray-500">{report.contributor}</span>
                   </div>
@@ -226,7 +227,7 @@ export function ReviewPage() {
                     to={RESULTS_URL(report.journeyId)}
                     className="shrink-0 rounded-lg bg-brand-100 px-3.5 py-2 text-xs font-extrabold text-brand-800 hover:bg-brand-200"
                   >
-                    View route
+                    {t('review.view')}
                   </Link>
                 )}
               </li>

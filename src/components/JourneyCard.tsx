@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { JourneySummary, Segment } from '../lib/types'
 import { formatDuration, formatFareBare } from '../lib/selectors'
 import { StatusBadge } from './StatusBadge'
+import { useLang } from '../lib/i18n'
 import { ClockIcon, ModeIcon, PinIcon, PesoIcon, TransferIcon } from './icons'
 
 /** Animates a fare from the pre-approval value to the corrected one. */
@@ -30,7 +31,9 @@ function useCountUp(target: number, from?: number): number {
 }
 
 function StepRow({ segment, index, isLast }: { segment: Segment; index: number; isLast: boolean }) {
-  const landmarkLabel = index === 0 ? 'Landmark' : segment.mode === 'walk' ? 'Via' : 'Transfer'
+  const { t } = useLang()
+  const landmarkLabel =
+    index === 0 ? t('step.landmark') : segment.mode === 'walk' ? t('step.via') : t('step.transfer')
   const ringClass =
     segment.status === 'outdated'
       ? 'bg-rose-50 text-rose-700 ring-rose-200'
@@ -84,7 +87,7 @@ function StepRow({ segment, index, isLast }: { segment: Segment; index: number; 
           {segment.correctedAt && (
             <span className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-1 text-sm font-bold text-white">
               <TransferIcon className="h-4 w-4" />
-              Fixed
+              {t('card.fixed')}
             </span>
           )}
         </div>
@@ -120,6 +123,7 @@ export function JourneyCard({
   fareCountFrom,
   flash = false,
 }: JourneyCardProps) {
+  const { t } = useLang()
   const { journey, segments, fare, durationMin, transfers, status, hasCorrection } = summary
   const displayDuration = durationOverride ?? durationMin
   const displayFare = useCountUp(fare, fareCountFrom)
@@ -136,12 +140,12 @@ export function JourneyCard({
             <h3 className="text-xl font-extrabold text-gray-900">{journey.name}</h3>
             {highlighted && (
               <span className="rounded-full bg-gray-900 px-2.5 py-1 text-xs font-extrabold uppercase text-white">
-                Your pick
+                {t('card.pick')}
               </span>
             )}
             {hasCorrection && (
               <span className="rounded-full bg-brand-600 px-2.5 py-1 text-xs font-extrabold uppercase text-white">
-                Updated
+                {t('card.updated')}
               </span>
             )}
           </div>
@@ -151,14 +155,14 @@ export function JourneyCard({
         <dl className="mt-3 flex flex-wrap gap-2">
           <div className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 ring-1 ring-gray-200">
             <ClockIcon className="h-4 w-4 text-brand-600" />
-            <dt className="sr-only">Duration</dt>
+            <dt className="sr-only">{t('card.duration')}</dt>
             <dd className="text-sm font-extrabold text-gray-900">
               {formatDuration(displayDuration)}
             </dd>
           </div>
           <div className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 ring-1 ring-gray-200">
             <PesoIcon className="h-4 w-4 text-brand-600" />
-            <dt className="sr-only">Fare</dt>
+            <dt className="sr-only">{t('card.fare')}</dt>
             <dd className="text-sm font-extrabold text-gray-900">
               {formatFareBare(displayFare)}
             </dd>
@@ -168,16 +172,16 @@ export function JourneyCard({
             title="Times you switch vehicles along the way — 0 means one ride all the way"
           >
             <TransferIcon className="h-4 w-4 text-brand-600" />
-            <dt className="sr-only">Transfers</dt>
+            <dt className="sr-only">{t('card.transfers')}</dt>
             <dd className="whitespace-nowrap text-sm font-extrabold text-gray-900">
-              {transfers} {transfers === 1 ? 'transfer' : 'transfers'}
+              {transfers === 1 ? t('card.transfer1') : t('card.transferN', { n: transfers })}
             </dd>
           </div>
           {trafficPenalty > 0 && (
             <div className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-orange-100 px-3 py-1.5 ring-1 ring-orange-200">
-              <dt className="sr-only">Rush hour penalty</dt>
+              <dt className="sr-only">{t('card.traffic', { n: trafficPenalty })}</dt>
               <dd className="text-sm font-extrabold text-orange-700">
-                +{trafficPenalty} min traffic
+                {t('card.traffic', { n: trafficPenalty })}
               </dd>
             </div>
           )}

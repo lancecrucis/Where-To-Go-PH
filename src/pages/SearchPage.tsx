@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
+import { useLang } from '../lib/i18n'
 import { summarizeAll, formatDuration, formatFare } from '../lib/selectors'
 import { CORRIDOR } from '../lib/seed'
 import { DEMO_PLACES, filterPlaces } from '../lib/places'
@@ -26,6 +27,7 @@ function PlaceDropdown({
   onClose,
   onChange,
 }: PlaceDropdownProps) {
+  const { t } = useLang()
   const places = filterPlaces(value)
 
   return (
@@ -36,7 +38,7 @@ function PlaceDropdown({
       <input
         id={id}
         className="input-field"
-        placeholder="Pick a place…"
+        placeholder={t('search.ph')}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onFocus={onOpen}
@@ -54,16 +56,20 @@ function PlaceDropdown({
         >
           {places.length === 0 && (
             <li className="px-4 py-3 text-sm font-semibold text-gray-500">
-              No match — keep typing to search anyway
+              {t('search.nomatch')}
             </li>
           )}
           {places.map((p) => (
             <li key={p}>
               <button
                 type="button"
-                // mousedown fires before input blur, so the pick wins
+                // mousedown wins the race against input blur; click covers keyboard Enter
                 onMouseDown={(e) => {
                   e.preventDefault()
+                  onChange(p)
+                  onClose()
+                }}
+                onClick={() => {
                   onChange(p)
                   onClose()
                 }}
@@ -75,7 +81,7 @@ function PlaceDropdown({
                 </span>
                 {DEMO_PLACES.has(p) && (
                   <span className="shrink-0 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">
-                    demo
+                    {t('search.demo')}
                   </span>
                 )}
               </button>
@@ -89,6 +95,7 @@ function PlaceDropdown({
 
 export function SearchPage() {
   const { data } = useStore()
+  const { t } = useLang()
   const navigate = useNavigate()
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -99,11 +106,11 @@ export function SearchPage() {
 
   const runSearch = (a: string, b: string, journeyId?: string) => {
     if (!a.trim() || !b.trim()) {
-      setError('Enter both places.')
+      setError(t('search.err.both'))
       return
     }
     if (a.trim().toLowerCase() === b.trim().toLowerCase()) {
-      setError('Pick two different places.')
+      setError(t('search.err.same'))
       return
     }
     setError('')
@@ -117,11 +124,9 @@ export function SearchPage() {
       {/* Hero on green */}
       <section className="mx-auto max-w-5xl px-4 pt-12 pb-6 sm:px-6">
         <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-          Where to go?
+          {t('hero.title')}
         </h1>
-        <p className="mt-3 text-lg font-medium text-brand-100">
-          Step-by-step commutes, built by riders.
-        </p>
+        <p className="mt-3 text-lg font-medium text-brand-100">{t('hero.sub')}</p>
 
         {/* Search card */}
         <form
@@ -134,7 +139,7 @@ export function SearchPage() {
           <div className="grid items-end gap-4 md:grid-cols-[1fr_auto_1fr_auto]">
             <PlaceDropdown
               id="origin"
-              label="From"
+              label={t('search.from')}
               value={from}
               open={openField === 'from'}
               onOpen={() => setOpenField('from')}
@@ -151,7 +156,7 @@ export function SearchPage() {
                 setFrom(to)
                 setTo(from)
               }}
-              aria-label="Swap"
+              aria-label={t('search.swap')}
               className="mx-auto mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-mint-100 text-gray-900 ring-2 ring-gray-200 transition-colors hover:bg-brand-100 md:mb-0"
             >
               <SwapIcon className="h-5 w-5 md:rotate-90" />
@@ -159,7 +164,7 @@ export function SearchPage() {
 
             <PlaceDropdown
               id="destination"
-              label="To"
+              label={t('search.to')}
               value={to}
               open={openField === 'to'}
               onOpen={() => setOpenField('to')}
@@ -174,7 +179,7 @@ export function SearchPage() {
               type="submit"
               className="h-[52px] rounded-xl bg-brand-600 px-8 text-base font-extrabold text-white transition-colors hover:bg-brand-700 active:scale-[0.98] md:mb-0"
             >
-              Search
+              {t('search.button')}
             </button>
           </div>
 
@@ -198,35 +203,23 @@ export function SearchPage() {
       <section className="mx-auto max-w-5xl px-4 pt-2 sm:px-6">
         <div className="card p-5 sm:p-6">
           <h2 className="text-base font-extrabold uppercase tracking-wide text-gray-900">
-            How it works
+            {t('how.title')}
           </h2>
           <ol className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              {
-                title: 'Enter your trip',
-                detail: 'Tap From or To and pick a place from the list — or type your own.',
-              },
-              {
-                title: 'Compare routes',
-                detail: 'Each route shows total time, fare estimate and how many transfers.',
-              },
-              {
-                title: 'Check the badges',
-                detail: 'Green = community confirmed · Yellow = unverified · Red = outdated.',
-              },
-              {
-                title: 'Fix what’s wrong',
-                detail: 'Wrong fare or landmark? Send a fix in Contribute, then approve it in Review.',
-              },
+              { tk: 'how.1.t', dk: 'how.1.d' },
+              { tk: 'how.2.t', dk: 'how.2.d' },
+              { tk: 'how.3.t', dk: 'how.3.d' },
+              { tk: 'how.4.t', dk: 'how.4.d' },
             ].map((step, i) => (
-              <li key={step.title} className="flex gap-3">
+              <li key={step.tk} className="flex gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-extrabold text-white">
                   {i + 1}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-extrabold text-gray-900">{step.title}</p>
+                  <p className="text-sm font-extrabold text-gray-900">{t(step.tk)}</p>
                   <p className="mt-1 text-sm font-medium leading-relaxed text-gray-600">
-                    {step.detail}
+                    {t(step.dk)}
                   </p>
                 </div>
               </li>
@@ -237,7 +230,7 @@ export function SearchPage() {
 
       {/* Suggested */}
       <section className="mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-6">
-        <h2 className="mb-4 text-xl font-extrabold text-white">Suggested</h2>
+        <h2 className="mb-4 text-xl font-extrabold text-white">{t('suggested.title')}</h2>
 
         <div className="grid gap-4 md:grid-cols-3">
           {summaries.map((s) => (
@@ -260,7 +253,7 @@ export function SearchPage() {
                 </span>
                 <span className="rounded-lg bg-mint-100 px-2.5 py-1">{formatFare(s.fare)}</span>
                 <span className="rounded-lg bg-gray-100 px-2.5 py-1 text-gray-700">
-                  {s.transfers} {s.transfers === 1 ? 'transfer' : 'transfers'}
+                  {s.transfers === 1 ? t('card.transfer1') : t('card.transferN', { n: s.transfers })}
                 </span>
               </div>
             </button>
