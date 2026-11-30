@@ -281,6 +281,7 @@ function CorrectionForm({ draft, onSend }: { draft: CorrectionDraft; onSend: (r:
   const journey = data.journeys.find((j) => j.id === draft.journeyId)
   const [issue, setIssue] = useState<string>(draft.issue)
   const [fare, setFare] = useState(draft.fare !== undefined ? String(draft.fare) : '')
+  const [landmark, setLandmark] = useState('')
   const [desc, setDesc] = useState(draft.description)
   const [name, setName] = useState('')
   const [error, setError] = useState('')
@@ -297,7 +298,8 @@ function CorrectionForm({ draft, onSend }: { draft: CorrectionDraft; onSend: (r:
       setError('What is the fare now? Add it so the reviewer can compare.')
       return
     }
-    if (!desc.trim() && issue !== 'Wrong fare') {
+    const newLandmark = issue === 'Wrong landmark' ? landmark.trim() || undefined : undefined
+    if (!desc.trim() && issue !== 'Wrong fare' && !newLandmark) {
       setError('Add a line about what changed.')
       return
     }
@@ -307,11 +309,13 @@ function CorrectionForm({ draft, onSend }: { draft: CorrectionDraft; onSend: (r:
       status: 'pending',
       contributor: name.trim() || 'Anonymous rider',
       createdAt: new Date().toISOString().slice(0, 10),
-      description: desc.trim() || `${seg.title} now costs ₱${newFare}.`,
+      description:
+        desc.trim() ||
+        (newLandmark ? `${seg.title}: look for ${newLandmark} now.` : `${seg.title} now costs ₱${newFare}.`),
       journeyId: draft.journeyId,
       segmentId: seg.id,
       issue,
-      proposal: { fare: issue === 'Wrong fare' ? newFare : undefined },
+      proposal: { fare: issue === 'Wrong fare' ? newFare : undefined, landmark: newLandmark },
     })
   }
 
@@ -347,6 +351,14 @@ function CorrectionForm({ draft, onSend }: { draft: CorrectionDraft; onSend: (r:
           <input id={`fare-${seg.id}`} inputMode="decimal" className="field max-w-[10rem]" value={fare} onChange={(e) => setFare(e.target.value)} placeholder={String(seg.fare)} />
         </div>
       )}
+      {issue === 'Wrong landmark' && (
+        <div>
+          <label htmlFor={`landmark-${seg.id}`} className={fieldLabel}>
+            Landmark now
+          </label>
+          <input id={`landmark-${seg.id}`} className="field" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder={seg.landmark ?? 'Optional'} />
+        </div>
+      )}
       <div>
         <label htmlFor={`desc-${seg.id}`} className={fieldLabel}>
           What changed?
@@ -373,6 +385,12 @@ function CorrectionForm({ draft, onSend }: { draft: CorrectionDraft; onSend: (r:
 }
 
 function NewRideForm({ draft, onSend }: { draft: NewRideDraft; onSend: (r: Report) => void }) {
+  const { data } = useStore()
+  const [journeyId, setJourneyId] = useState('')
+  const [insertAfterId, setInsertAfterId] = useState('')
+  const routeSteps = (data.journeys.find((j) => j.id === journeyId)?.segmentIds ?? [])
+    .map((sid) => data.segments[sid])
+    .filter((s): s is Segment => Boolean(s))
   const [mode, setMode] = useState<TransportMode>(draft.segment.mode)
   const [from, setFrom] = useState(draft.segment.from)
   const [to, setTo] = useState(draft.segment.to)
@@ -398,6 +416,8 @@ function NewRideForm({ draft, onSend }: { draft: NewRideDraft; onSend: (r: Repor
       contributor: name.trim() || 'Anonymous rider',
       createdAt: new Date().toISOString().slice(0, 10),
       description: `New ride: ${label} from ${from.trim()} to ${to.trim()}.`,
+      journeyId: journeyId || undefined,
+      insertAfterId: journeyId ? insertAfterId : undefined,
       proposal: {
         segment: {
           mode,
@@ -454,6 +474,40 @@ function NewRideForm({ draft, onSend }: { draft: NewRideDraft; onSend: (r: Repor
         <label htmlFor={`nl-${key}`} className={fieldLabel}>Landmark to look for</label>
         <input id={`nl-${key}`} className="field" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Tricycle bay by the side entrance" />
       </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label htmlFor={`nr-${key}`} className={fieldLabel}>Add to route</label>
+          <select
+            id={`nr-${key}`}
+            className="field"
+            value={journeyId}
+            onChange={(e) => {
+              setJourneyId(e.target.value)
+              setInsertAfterId('')
+            }}
+          >
+            <option value="">Not on a route yet</option>
+            {data.journeys.map((j) => (
+              <option key={j.id} value={j.id}>
+                {j.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        {journeyId && (
+          <div>
+            <label htmlFor={`na-${key}`} className={fieldLabel}>Comes after</label>
+            <select id={`na-${key}`} className="field" value={insertAfterId} onChange={(e) => setInsertAfterId(e.target.value)}>
+              <option value="">At the start</option>
+              {routeSteps.map((s, i) => (
+                <option key={s.id} value={s.id}>
+                  {i + 1}. {s.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
       <div>
         <label htmlFor={`nn-${key}`} className={fieldLabel}>Your name (for the credit)</label>
         <input id={`nn-${key}`} className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Optional" autoComplete="nickname" />
@@ -494,6 +548,7 @@ function DraftCard({ card, convo, messageId, index }: { card: Extract<Card, { ki
 
 function ReportPlate({ reportId, convo, lead }: { reportId: string; convo: Conversation; lead?: 'approve' | 'reject' }) {
   const { data } = useStore()
+  const [reason, setReason] = useState('')
   const r = data.reports.find((x) => x.id === reportId)
   if (!r) return null
   const seg = r.segmentId ? data.segments[r.segmentId] : undefined
@@ -508,7 +563,7 @@ function ReportPlate({ reportId, convo, lead }: { reportId: string; convo: Conve
     </SmallButton>
   )
   const rejectBtn = (
-    <SmallButton key="r" onClick={() => convo.reject(r.id)} label={`Reject ${r.contributor}’s ${kind.toLowerCase()}`}>
+    <SmallButton key="r" onClick={() => convo.reject(r.id, reason)} label={`Reject ${r.contributor}’s ${kind.toLowerCase()}`}>
       <XIcon className="h-4 w-4" strokeWidth={3} />
       Reject
     </SmallButton>
@@ -529,7 +584,11 @@ function ReportPlate({ reportId, convo, lead }: { reportId: string; convo: Conve
       {(journey || seg) && (
         <button
           type="button"
-          onClick={() => r.segmentId && convo.focusSegment(r.journeyId, r.segmentId)}
+          onClick={() =>
+            r.segmentId
+              ? convo.focusSegment(r.journeyId, r.segmentId)
+              : journey && convo.ask(`Walk me through ${journey.name}`)
+          }
           className="mt-2 inline-flex items-center gap-1.5 text-left text-[13px] font-bold text-mist-700 hover:text-ink hover:underline"
         >
           {seg && <ModeIcon mode={seg.mode} className="h-4 w-4" />}
@@ -537,7 +596,7 @@ function ReportPlate({ reportId, convo, lead }: { reportId: string; convo: Conve
           {seg && ` · ${seg.title}`}
         </button>
       )}
-      {r.type === 'correction' && seg && (r.proposal.fare !== undefined || r.proposal.landmark) && (
+      {r.type === 'correction' && seg && (r.proposal.fare !== undefined || r.proposal.landmark || r.proposal.note) && (
         <dl className="mt-3 space-y-2 rounded-2xl bg-mist-100 p-3 text-[14px]">
           {r.proposal.fare !== undefined && (
             <div className="flex flex-wrap items-center gap-2">
@@ -555,6 +614,14 @@ function ReportPlate({ reportId, convo, lead }: { reportId: string; convo: Conve
               </dd>
             </div>
           )}
+          {r.proposal.note && (
+            <div className="flex flex-wrap items-start gap-2">
+              <dt className="w-[5.5rem] text-[12px] font-extrabold uppercase tracking-[0.06em] text-mist-700">Note</dt>
+              <dd className="min-w-0 flex-1 font-semibold">
+                <Painted before={(r.status === 'approved' ? seg.previous?.note : seg.note) ?? '—'} after={r.proposal.note} />
+              </dd>
+            </div>
+          )}
         </dl>
       )}
       {newSeg && (
@@ -565,7 +632,28 @@ function ReportPlate({ reportId, convo, lead }: { reportId: string; convo: Conve
           <span className="text-[14px] font-semibold">
             <span className="block font-extrabold">{newSeg.title}</span>
             {formatFare(newSeg.fare)} · {newSeg.durationMin} min{newSeg.landmark ? ` · ${newSeg.landmark}` : ''}
+            <span className={`mt-0.5 block text-[13px] font-bold ${journey ? 'text-mist-700' : 'text-alert-600'}`}>
+              {journey
+                ? r.insertAfterId
+                  ? `Goes after: ${data.segments[r.insertAfterId]?.title ?? 'a step that was removed'}`
+                  : 'Goes at the start of the route'
+                : 'Not on a route: approving adds it to the pool only.'}
+            </span>
           </span>
+        </div>
+      )}
+      {r.status === 'pending' && (
+        <div className="mt-3">
+          <label htmlFor={`reason-${r.id}`} className="sr-only">
+            Reason for rejecting (optional)
+          </label>
+          <input
+            id={`reason-${r.id}`}
+            className="field text-[14px]"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Reason if you reject (optional)"
+          />
         </div>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -578,6 +666,13 @@ function ReportPlate({ reportId, convo, lead }: { reportId: string; convo: Conve
         ) : (
           <span className="inline-flex animate-stamp items-center gap-1.5 rounded-full border-2 border-dashed border-ink bg-white px-3 py-1 text-[13px] font-extrabold">
             <XIcon className="h-4 w-4" strokeWidth={3} /> Rejected
+          </span>
+        )}
+        {r.status !== 'pending' && (r.resolvedAt || r.resolutionNote) && (
+          <span className="text-[13px] font-semibold text-mist-700">
+            {r.resolvedAt && formatDate(r.resolvedAt)}
+            {r.resolvedAt && r.resolutionNote && ' · '}
+            {r.resolutionNote}
           </span>
         )}
       </div>

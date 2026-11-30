@@ -207,7 +207,7 @@ const reports: Report[] = [
     createdAt: '2026-11-27',
     journeyId: 'j-mrt-rapid',
     segmentId: 'seg-mrt-cubao-to-ayala',
-    issue: 'Wrong transfer landmark',
+    issue: 'Wrong landmark',
     description:
       'The Ayala Station north elevator is closed for repairs — riders should transfer via the Gil Puyat underpass exit.',
     proposal: {

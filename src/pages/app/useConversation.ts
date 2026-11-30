@@ -154,13 +154,14 @@ export function useConversation(setFocus: (f: MapFocus) => void) {
   )
 
   const reject = useCallback(
-    (reportId: string) => {
+    (reportId: string, reason?: string) => {
       const report = dataRef.current.reports.find((r) => r.id === reportId)
       if (!report) return
-      store.rejectReport(reportId)
+      store.rejectReport(reportId, reason)
       const journey = dataRef.current.journeys.find((j) => j.id === report.journeyId)
+      const why = reason?.trim() ? ` Reason sent: “${reason.trim()}”.` : ''
       narrate(
-        `Rejected. ${journey ? `**${journey.name}** stays as it was` : 'Nothing changes on the map'}, and ${report.contributor} can send a new report.`,
+        `Rejected.${why} ${journey ? `**${journey.name}** stays as it was` : 'Nothing changes on the map'}, and ${report.contributor} can send a new report.`,
         { mood: 'puzzled', chips: ['Show fixes waiting for review'] },
       )
     },

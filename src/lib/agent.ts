@@ -293,7 +293,7 @@ function steps(data: AppData, memory: AgentMemory, journeyId: string, focus?: st
   const first = s.segments[0]
   const lines = [
     `Here’s **${s.journey.name}**, step by step: ${s.segments.length} steps, ${formatDuration(duration(s, rush))}, ${formatFare(s.fare)}.`,
-    `Start at ${first.from}${first.landmark ? `; look for the ${first.landmark.charAt(0).toLowerCase()}${first.landmark.slice(1)}` : ''}.`,
+    `Start at **${first.from}**${first.landmark ? ` (${first.landmark.replace(/\.$/, '')})` : ''}.`,
   ]
   const problem = s.segments.find((x) => x.status !== 'confirmed')
   if (problem?.note) lines.push(`On “${problem.title}”: ${problem.note}`)
@@ -319,7 +319,7 @@ function getOff(data: AppData, memory: AgentMemory, journeyId: string): AgentTur
   }
   lines.push(`Get off at **${last.to}**${last.landmark ? `, then look for **${last.landmark}**` : ''}.`)
   if (after) {
-    lines.push(`From there it’s a ${after.durationMin}-minute walk to **${after.to}**${after.landmark ? ` via the ${after.landmark.charAt(0).toLowerCase()}${after.landmark.slice(1)}` : ''}.`)
+    lines.push(`From there it’s a ${after.durationMin}-minute walk to **${after.to}**${after.landmark ? `, via ${after.landmark}` : ''}.`)
   }
   const rep = pendingFor(data, last.id)
   if (rep) lines.push(`Heads up: ${rep.contributor} reported, “${rep.description}” It’s waiting for review.`)
@@ -481,7 +481,7 @@ function reviewQueue(data: AppData, memory: AgentMemory): AgentTurn {
   const n = pending.length
   const lines = [`${n === 1 ? 'One fix is' : `${n} fixes are`} waiting.`]
   if (j && first.segmentId) {
-    lines.push(`The newest-first one is ${first.contributor}’s ${first.issue?.toLowerCase() ?? 'report'} on **${j.name}**; approving it repaints that route for everyone.`)
+    lines.push(`First up: ${first.contributor}’s ${first.issue?.toLowerCase() ?? 'report'} on **${j.name}**. Approving it repaints that route for everyone.`)
   }
   const firstName = first.contributor.split(' ')[0]
   return {

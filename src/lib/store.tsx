@@ -38,7 +38,7 @@ interface StoreValue {
   lastUpdate: LastUpdate | null
   addReport: (report: Report) => void
   approveReport: (id: string) => ApprovalResult | null
-  rejectReport: (id: string) => void
+  rejectReport: (id: string, reason?: string) => void
   thankContributor: (segmentId: string) => void
   markAccurate: (segmentId: string) => void
   resetDemo: () => void
@@ -89,6 +89,8 @@ export function applyApproval(
 
   const segments = { ...data.segments }
   const riders = { ...data.riders }
+  let journeys = data.journeys
+  let flagged = false
   let headline = 'Fix approved'
   let change = 'Community data refreshed.'
   let allConfirmed = false
@@ -104,24 +106,34 @@ export function applyApproval(
       const fareChanged = report.proposal.fare !== undefined && report.proposal.fare !== seg.fare
       const landmarkChanged =
         Boolean(report.proposal.landmark) && report.proposal.landmark !== seg.landmark
-      segments[seg.id] = {
-        ...seg,
-        fare: report.proposal.fare ?? seg.fare,
-        landmark: report.proposal.landmark ?? seg.landmark,
-        note: report.proposal.note ?? seg.note,
-        status: 'confirmed',
-        updatedAt: today,
-        correctedAt: today,
-        correctedBy: report.contributor,
-        previous: {
-          fare: fareChanged ? seg.fare : seg.previous?.fare,
-          landmark: landmarkChanged ? seg.landmark : seg.previous?.landmark,
-        },
+      if (fareChanged || landmarkChanged) {
+        const noteChanged = report.proposal.note !== undefined && report.proposal.note !== seg.note
+        segments[seg.id] = {
+          ...seg,
+          fare: report.proposal.fare ?? seg.fare,
+          landmark: report.proposal.landmark ?? seg.landmark,
+          note: report.proposal.note ?? seg.note,
+          status: 'confirmed',
+          updatedAt: today,
+          correctedAt: today,
+          correctedBy: report.contributor,
+          previous: {
+            fare: fareChanged ? seg.fare : seg.previous?.fare,
+            landmark: landmarkChanged ? seg.landmark : seg.previous?.landmark,
+            note: noteChanged ? seg.note : seg.previous?.note,
+          },
+        }
+        const parts: string[] = []
+        if (fareChanged) parts.push(`fare ₱${seg.fare} → ₱${report.proposal.fare}`)
+        if (landmarkChanged) parts.push('landmark repainted')
+        change = `${seg.title}: ${parts.join(', ')}.`
+      } else {
+        // Nothing concrete to repaint: the rider says it's wrong but not what's right, so flag it.
+        segments[seg.id] = { ...seg, status: 'outdated', note: report.description, updatedAt: today }
+        flagged = true
+        headline = 'Step flagged outdated'
+        change = `${seg.title}: marked outdated until a rider confirms the new details.`
       }
-      const parts: string[] = []
-      if (fareChanged) parts.push(`fare ₱${seg.fare} → ₱${report.proposal.fare}`)
-      if (landmarkChanged) parts.push('landmark repainted')
-      change = `${seg.title}: ${parts.length ? parts.join(', ') : 'details updated'}.`
       nextUpdate = { segmentId: seg.id, prevFare: 0, at: Date.now() }
     }
   }
@@ -145,12 +157,26 @@ export function applyApproval(
     }
     headline = 'New ride added'
     change = `${draft.title} joins the community pool, unverified until riders check it.`
+    if (report.journeyId) {
+      // insertAfterId: a step id to follow, or '' / undefined for the start of the route.
+      journeys = data.journeys.map((j) => {
+        if (j.id !== report.journeyId) return j
+        const idx = report.insertAfterId ? j.segmentIds.indexOf(report.insertAfterId) : -1
+        const at = report.insertAfterId ? (idx === -1 ? j.segmentIds.length : idx + 1) : 0
+        const segmentIds = [...j.segmentIds]
+        segmentIds.splice(at, 0, newId)
+        return { ...j, segmentIds }
+      })
+      const target = journeys.find((j) => j.id === report.journeyId)
+      if (target) change = `${draft.title} joins ${target.name}, unverified until riders check it.`
+    }
   }
 
   if (report.journeyId) {
-    const journey = data.journeys.find((j) => j.id === report.journeyId)
+    const oldJourney = data.journeys.find((j) => j.id === report.journeyId)
+    const journey = journeys.find((j) => j.id === report.journeyId)
     if (journey) {
-      const before = journey.segmentIds
+      const before = (oldJourney?.segmentIds ?? [])
         .map((sid) => data.segments[sid])
         .filter((s): s is Segment => Boolean(s))
       const after = journey.segmentIds
@@ -160,7 +186,7 @@ export function applyApproval(
       prevFareOut = prevFare
       nextFareOut = after.reduce((sum, s) => sum + s.fare, 0)
       const status = journeyStatus(after)
-      headline = `${journey.name} repainted`
+      headline = `${journey.name} ${flagged ? 'flagged' : 'repainted'}`
       nextUpdate = {
         journeyId: journey.id,
         segmentId: report.segmentId,
@@ -177,7 +203,7 @@ export function applyApproval(
       : r,
   )
   return {
-    data: { ...data, segments, reports, riders },
+    data: { ...data, segments, journeys, reports, riders },
     update: nextUpdate,
     result: {
       headline,
@@ -211,13 +237,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const rejectReport = useCallback(
-    (id: string) => {
+    (id: string, reason?: string) => {
       const today = new Date().toISOString().slice(0, 10)
       setData((prev) => ({
         ...prev,
         reports: prev.reports.map((r) =>
           r.id === id
-            ? { ...r, status: 'rejected', resolvedAt: today, resolutionNote: 'Rejected by reviewer' }
+            ? { ...r, status: 'rejected', resolvedAt: today, resolutionNote: reason?.trim() || 'Rejected by reviewer' }
             : r,
         ),
       }))

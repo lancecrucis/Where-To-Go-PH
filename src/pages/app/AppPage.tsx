@@ -10,6 +10,8 @@ import { FlagIcon, ResetIcon } from '../../components/icons'
 import { AgentPanel } from './AgentPanel'
 import { useConversation } from './useConversation'
 
+const FOCUS_KEY = 'wheretogo.focus.v1'
+
 type SheetSize = 'peek' | 'half' | 'full'
 const SHEET_ORDER: SheetSize[] = ['half', 'full', 'peek']
 const SHEET_LABEL: Record<SheetSize, string> = { peek: 'Map', half: 'Split', full: 'Chat' }
@@ -85,7 +87,16 @@ function Legend() {
 
 export function AppPage() {
   const { data, pendingCount } = useStore()
-  const [focus, setFocus] = useState<MapFocus>({ journeyIds: data.journeys.map((j) => j.id) })
+  const [focus, setFocus] = useState<MapFocus>(() => {
+    try {
+      const saved = sessionStorage.getItem(FOCUS_KEY)
+      if (saved) return JSON.parse(saved) as MapFocus
+    } catch {
+      // fall through to the whole corridor
+    }
+    return { journeyIds: data.journeys.map((j) => j.id) }
+  })
+  useEffect(() => sessionStorage.setItem(FOCUS_KEY, JSON.stringify(focus)), [focus])
   const convo = useConversation(setFocus)
   const [sheet, setSheet] = useState<SheetSize>('half')
   const [params, setParams] = useSearchParams()

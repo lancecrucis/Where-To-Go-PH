@@ -234,3 +234,21 @@ export function ThumbIcon(props: IconProps) {
     </svg>
   )
 }
+
+/**
+ * The same mode glyphs as plain SVG markup, for map markers that are HTML strings
+ * (keeps react-dom/server out of the bundle). Keep in step with the components above.
+ */
+const MODE_INNER: Record<TransportMode, string> = {
+  walk: '<circle cx="13.5" cy="4" r="2.2" fill="currentColor" stroke="none"/><path d="M12.6 8.4 9.8 13l3 3.2-1.3 5.3"/><path d="M9.8 13 6.6 11.6"/><path d="m12.9 9.8 3.9 2 .6 4"/>',
+  jeepney:
+    '<path d="M2.5 16.2V9.8c0-1 .8-1.8 1.8-1.8h12.4l3.1 3.4c.5.5.7 1.1.7 1.8v3H2.5Z"/><path d="M3.5 5.6h11.2"/><path d="M5.6 11.4h2.6M10.2 11.4h2.6"/><circle cx="6.8" cy="17.6" r="1.9" fill="currentColor"/><circle cx="16.8" cy="17.6" r="1.9" fill="currentColor"/>',
+  mrt: '<rect x="5" y="3" width="14" height="14.2" rx="3.4"/><path d="M5 10.6h14"/><circle cx="9.1" cy="13.9" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.9" cy="13.9" r="1.2" fill="currentColor" stroke="none"/><path d="m8.4 17.2-2.2 3.6M15.6 17.2l2.2 3.6"/>',
+  bus: '<rect x="3.4" y="3.6" width="17.2" height="13.6" rx="2.8"/><path d="M3.4 10.2h17.2M12 3.6v6.6"/><circle cx="7.6" cy="18.8" r="1.7" fill="currentColor"/><circle cx="16.4" cy="18.8" r="1.7" fill="currentColor"/>',
+  tricycle:
+    '<circle cx="6.8" cy="17" r="2.5"/><circle cx="17.6" cy="17" r="2.5"/><path d="M2.6 13.8V8.4c0-.8.6-1.4 1.4-1.4h6v6.8H2.6Z"/><path d="m10 13.8 3.2-6h2.6l1.8 9.2"/>',
+}
+
+export function modeIconMarkup(mode: TransportMode, size = 20, color = 'currentColor'): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="color:${color}" aria-hidden="true">${MODE_INNER[mode]}</svg>`
+}

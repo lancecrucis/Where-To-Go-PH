@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import L from 'leaflet'
 import type { JourneySummary, Segment, TransportMode } from '../lib/types'
 import type { MapFocus } from '../lib/agent'
@@ -7,7 +6,7 @@ import { summarizeAll } from '../lib/selectors'
 import { useStore } from '../lib/store'
 import { CORRIDOR_BOUNDS, LEGS, PLACES, PROPOSED_TRICYCLE, STATIONS, pointAt, type LatLng } from '../lib/geo'
 import { prefersReducedMotion } from '../lib/useCountUp'
-import { ModeIcon } from './icons'
+import { modeIconMarkup } from './icons'
 
 const INK = '#0a2416'
 const GREEN_300 = '#8ed8a9'
@@ -22,8 +21,7 @@ function mainMode(segments: Segment[]): TransportMode {
   return segments.find((s) => s.mode !== 'walk')?.mode ?? 'walk'
 }
 
-const iconSvg = (mode: TransportMode, size = 20) =>
-  renderToStaticMarkup(<ModeIcon mode={mode} width={size} height={size} style={{ color: INK }} />)
+const iconSvg = (mode: TransportMode, size = 20) => modeIconMarkup(mode, size, INK)
 
 /** A leg in its journey's livery (selected) or in quiet mist (other routes). */
 function legLayers(seg: Segment, mode: TransportMode, selected: boolean): L.Polyline[] {
