@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import type { Report } from '../lib/types'
@@ -45,6 +46,7 @@ function DiffRow({ label, before, after }: { label: string; before: string; afte
 
 export function ReviewPage() {
   const { data, approveReport, rejectReport, resetDemo, pendingCount } = useStore()
+  const [reasons, setReasons] = useState<Record<string, string>>({})
 
   const pending = data.reports.filter((r) => r.status === 'pending')
   const resolved = data.reports.filter((r) => r.status !== 'pending')
@@ -178,9 +180,20 @@ export function ReviewPage() {
                               : 'Insert at the start'}
                           </p>
                         )}
+                        {!report.journeyId && (
+                          <p className="mt-1 text-sm font-semibold text-amber-700">
+                            No route — approving adds it to the pool only.
+                          </p>
+                        )}
                       </div>
                     )}
 
+                    <input
+                      className="input-field mb-3"
+                      placeholder="Reject reason (optional)"
+                      value={reasons[report.id] ?? ''}
+                      onChange={(e) => setReasons({ ...reasons, [report.id]: e.target.value })}
+                    />
                     <div className="flex flex-wrap gap-3">
                       <button
                         onClick={() => approveReport(report.id)}
@@ -190,12 +203,20 @@ export function ReviewPage() {
                         Approve
                       </button>
                       <button
-                        onClick={() => rejectReport(report.id)}
+                        onClick={() => rejectReport(report.id, reasons[report.id])}
                         className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-6 py-3 text-base font-extrabold text-gray-900 transition-colors hover:bg-gray-200 active:scale-[0.98]"
                       >
                         <XIcon className="h-5 w-5" />
                         Reject
                       </button>
+                      {report.journeyId && (
+                        <Link
+                          to={RESULTS_URL(report.journeyId)}
+                          className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-6 py-3 text-base font-extrabold text-gray-900 transition-colors hover:bg-gray-200 active:scale-[0.98]"
+                        >
+                          View route
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </li>
@@ -229,6 +250,10 @@ export function ReviewPage() {
                   </div>
                   <p className="mt-1.5 truncate text-sm font-semibold text-gray-800">
                     {report.description}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-gray-500">
+                    {report.resolvedAt && formatDate(report.resolvedAt)}
+                    {report.resolutionNote && ` · ${report.resolutionNote}`}
                   </p>
                 </div>
                 {report.status === 'approved' && report.journeyId && (

@@ -32,7 +32,7 @@ interface StoreValue {
   lastUpdate: LastUpdate | null
   addReport: (report: Report) => void
   approveReport: (id: string) => { journeyName?: string; summaryLine?: string }
-  rejectReport: (id: string) => void
+  rejectReport: (id: string, reason?: string) => void
   resetDemo: () => void
   toast: Toast | null
   showToast: (message: string, detail?: string) => void
@@ -96,13 +96,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const rejectReport = useCallback(
-    (id: string) => {
+    (id: string, reason?: string) => {
       const today = new Date().toISOString().slice(0, 10)
       setData((prev) => ({
         ...prev,
         reports: prev.reports.map((r) =>
           r.id === id
-            ? { ...r, status: 'rejected', resolvedAt: today, resolutionNote: 'Rejected by moderator' }
+            ? { ...r, status: 'rejected', resolvedAt: today, resolutionNote: reason?.trim() || 'Rejected by moderator' }
             : r,
         ),
       }))
