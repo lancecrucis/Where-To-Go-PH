@@ -125,25 +125,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (report.type === 'correction' && report.segmentId) {
         const seg = segments[report.segmentId]
         if (seg) {
-          segments[seg.id] = {
-            ...seg,
-            fare: report.proposal.fare ?? seg.fare,
-            landmark: report.proposal.landmark ?? seg.landmark,
-            note: report.proposal.note ?? seg.note,
-            status: 'confirmed',
-            updatedAt: today,
-            correctedAt: today,
-          }
+          const changed = (report.proposal.fare !== undefined && report.proposal.fare !== seg.fare) ||
+            (!!report.proposal.landmark && report.proposal.landmark !== seg.landmark)
 
-          const parts: string[] = []
-          if (report.proposal.fare !== undefined && report.proposal.fare !== seg.fare) {
-            parts.push(`fare ₱${seg.fare} → ₱${report.proposal.fare}`)
+          if (changed) {
+            segments[seg.id] = {
+              ...seg,
+              fare: report.proposal.fare ?? seg.fare,
+              landmark: report.proposal.landmark ?? seg.landmark,
+              note: report.proposal.note ?? seg.note,
+              status: 'confirmed',
+              updatedAt: today,
+              correctedAt: today,
+            }
+
+            const parts: string[] = []
+            if (report.proposal.fare !== undefined && report.proposal.fare !== seg.fare) {
+              parts.push(`fare ₱${seg.fare} → ₱${report.proposal.fare}`)
+            }
+            if (report.proposal.landmark && report.proposal.landmark !== seg.landmark) {
+              parts.push('transfer landmark updated')
+            }
+            summaryLine = `${seg.title}: ${parts.join(', ')}`
+          } else {
+            segments[seg.id] = { ...seg, status: 'outdated', note: report.description, updatedAt: today }
+            summaryLine = `${seg.title}: marked outdated`
           }
-          if (report.proposal.landmark && report.proposal.landmark !== seg.landmark) {
-            parts.push('transfer landmark updated')
-          }
-          if (!parts.length) parts.push('details updated')
-          summaryLine = `${seg.title}: ${parts.join(', ')}`
         }
       }
 

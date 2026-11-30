@@ -143,7 +143,7 @@ export function ReviewPage() {
 
                   <div className="px-5 py-4 sm:px-6">
                     {report.type === 'correction' &&
-                      (report.proposal.fare !== undefined || report.proposal.landmark) && (
+                      (report.proposal.fare !== undefined || report.proposal.landmark || report.proposal.note) && (
                         <div className="mb-4 space-y-3 rounded-xl bg-gray-50 p-4 ring-1 ring-gray-100">
                           {report.proposal.fare !== undefined && target && (
                             <DiffRow label="Fare" before={`₱${target.fare}`} after={`₱${report.proposal.fare}`} />
@@ -154,6 +154,9 @@ export function ReviewPage() {
                               before={target?.landmark ?? '—'}
                               after={report.proposal.landmark}
                             />
+                          )}
+                          {report.proposal.note && (
+                            <DiffRow label="Note" before={target?.note ?? '—'} after={report.proposal.note} />
                           )}
                         </div>
                       )}

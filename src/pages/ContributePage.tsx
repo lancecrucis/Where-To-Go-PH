@@ -36,6 +36,7 @@ export function ContributePage() {
   const [issue, setIssue] = useState<string>(issueOptions[0])
   const [correctionDesc, setCorrectionDesc] = useState('')
   const [suggestedFare, setSuggestedFare] = useState('')
+  const [suggestedLandmark, setSuggestedLandmark] = useState('')
   const [formError, setFormError] = useState('')
 
   const journeySegments = useMemo(() => {
@@ -56,6 +57,7 @@ export function ContributePage() {
     setSegName('')
     setCorrectionDesc('')
     setSuggestedFare('')
+    setSuggestedLandmark('')
     setSegmentId('')
     setFormError('')
   }
@@ -120,7 +122,7 @@ export function ContributePage() {
       journeyId,
       segmentId,
       issue,
-      proposal: { fare },
+      proposal: { fare, landmark: suggestedLandmark.trim() || undefined },
     }
 
     addReport(report)
@@ -395,6 +397,19 @@ export function ContributePage() {
                 onChange={(e) => setSuggestedFare(e.target.value)}
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="cor-landmark" className={labelClass}>
+              New landmark
+            </label>
+            <input
+              id="cor-landmark"
+              className="input-field"
+              placeholder="Optional"
+              value={suggestedLandmark}
+              onChange={(e) => setSuggestedLandmark(e.target.value)}
+            />
           </div>
 
           <div>
